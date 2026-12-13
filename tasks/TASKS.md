@@ -22,7 +22,7 @@ Tasks of a milestone are split further, if needed, when the milestone starts.
 - [x] T013 [core-api] Resumable provisioning job with seed data — a tenant is created and repaired on retry
 - [x] T014 [core-api] Sign-in, refresh, logout, password reset, MFA, sessions and devices — tests pass
 - [x] T015 [web] Sign-in, organisation switch, profile, devices — checked at mobile and desktop widths
-- [ ] T016 [infra] Migrate all tenant databases in deploy, with failure report — works on three tenants
+- [x] T016 [infra] Migrate all tenant databases in deploy, with failure report — works on three tenants
 
 ## M2 Access control and audit
 - [ ] T017 [docs] Permission naming, data scopes, policy layout — approved
