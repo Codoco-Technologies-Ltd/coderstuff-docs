@@ -17,7 +17,7 @@ Tasks of a milestone are split further, if needed, when the milestone starts.
 
 ## M1 Tenancy and sign-in
 - [x] T010 [docs] Data model and API design: central schema, tenant lifecycle, identity — approved
-- [ ] T011 [core-api] Central database: tenants, domains, users, memberships — migrations reversible
+- [x] T011 [core-api] Central database: tenants, domains, users, memberships — migrations reversible
 - [ ] T012 [core-api] Database-per-tenant resolution for HTTP, queue, cache, files — isolation tests pass
 - [ ] T013 [core-api] Resumable provisioning job with seed data — a tenant is created and repaired on retry
 - [ ] T014 [core-api] Sign-in, refresh, logout, password reset, MFA, sessions and devices — tests pass
