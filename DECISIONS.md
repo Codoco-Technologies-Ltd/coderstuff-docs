@@ -19,3 +19,7 @@ Add a row when a decision is made. Do not edit old rows; add a new one that repl
 ## Visual design (2026-12-13)
 Tenant and landlord consoles use the dark, orange-accent look in `design/dashboards.html` (from the owner's reference; design only).
 Fonts: Space Grotesk, with Anek Bangla for Bangla. White text on the bright orange buttons is 3.6:1, below WCAG AA 4.5:1; the owner accepted this.
+
+## Observability (2026-12-13)
+OpenTelemetry to Grafana (Tempo, Loki, Prometheus); locally the `grafana/otel-lgtm` image. No Sentry for now: errors are read in Grafana.
+Choose an error grouping and alerting tool, and scrub personal data from exception messages, before production.

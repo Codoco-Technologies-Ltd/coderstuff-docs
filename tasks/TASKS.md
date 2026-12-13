@@ -13,7 +13,7 @@ Tasks of a milestone are split further, if needed, when the milestone starts.
 - [x] T006 [shared-ts] API client, types, design tokens, published package — installable from web
 - [x] T007 [web] React skeleton: routing, layout, theme, i18n, right-to-left, error states — builds, loads locally
 - [x] T008 [landlord-web] Same skeleton for the landlord console — builds, loads locally
-- [ ] T009 [infra] Logs, metrics, traces, error tracking — a request is visible end to end
+- [x] T009 [infra] Logs, metrics, traces, error tracking — a request is visible end to end
 
 ## M1 Tenancy and sign-in
 - [ ] T010 [docs] Data model and API design: central schema, tenant lifecycle, identity — approved
