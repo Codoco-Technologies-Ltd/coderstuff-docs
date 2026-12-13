@@ -22,7 +22,7 @@ Payroll and attendance are separate services by owner decision (2026-12-13).
 | Cache, queues inside a service | Redis (Laravel Horizon, BullMQ) | |
 | Events between services | RabbitMQ with a transactional outbox | Routing, retries and dead letters across PHP and Node. Kafka only if replay or volume demands it |
 | Authorization | Cerbos policy engine (see 03) | One policy set for PHP and Node, with list filters |
-| Files | S3-compatible storage (MinIO on-premise) | Same code for cloud and on-premise |
+| Files | S3-compatible storage (SeaweedFS on-premise) | Same code for cloud and on-premise |
 | Search | PostgreSQL full text; OpenSearch only when measured need | |
 
 Versions: take the latest stable (LTS where offered) on the day each repo is scaffolded, then pin.

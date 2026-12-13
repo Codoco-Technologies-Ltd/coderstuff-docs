@@ -14,3 +14,4 @@ Add a row when a decision is made. Do not edit old rows; add a new one that repl
 | 2026-12-13 | Daily attendance job runs at 00:01 UTC and creates today and tomorrow | Every timezone has its row before the shift starts |
 | 2026-12-13 | HRM includes Report Studio and Assets | Owner's choice |
 | 2026-12-13 | Plan approved; first repositories created | |
+| 2026-12-13 | SeaweedFS replaces MinIO for local and on-premise object storage | MinIO official images are no longer published; SeaweedFS is Apache-2.0 and speaks S3 |

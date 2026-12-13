@@ -7,7 +7,7 @@ Tasks of a milestone are split further, if needed, when the milestone starts.
 ## M0 Foundations
 - [x] T001 [org] Create private repos docs, infra, core-api, web, landlord-web, shared-ts — `gh repo list` shows six private repos
 - [x] T002 [docs] Push plan, decisions, contribution and branch rules — files on main
-- [ ] T003 [infra] Docker Compose: PostgreSQL, PgBouncer, Redis, RabbitMQ, MinIO, Cerbos, Mailpit, Traefik — one command, all healthy
+- [x] T003 [infra] Docker Compose: PostgreSQL, PgBouncer, Redis, RabbitMQ, MinIO, Cerbos, Mailpit, Traefik — one command, all healthy
 - [ ] T004 [infra] Reusable CI: lint, types, tests, build, secret and dependency scan, image — used by a sample repo
 - [ ] T005 [core-api] Laravel skeleton with module folders, Pint, tests, health and readiness endpoints — CI green
 - [ ] T006 [shared-ts] API client, types, design tokens, published package — installable from web
