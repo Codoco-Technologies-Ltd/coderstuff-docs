@@ -1,0 +1,16 @@
+# Decisions
+
+Add a row when a decision is made. Do not edit old rows; add a new one that replaces it.
+
+| Date | Decision | Reason |
+|---|---|---|
+| 2026-12-13 | First market is Bangladesh | Sets payroll rules, payment gateways and language first |
+| 2026-12-13 | Separate private repositories per application and service | Owner's choice |
+| 2026-12-13 | Web: React and TypeScript. Mobile: React Native. Core API: Laravel. Services: NestJS | See plan/01-ARCHITECTURE.md |
+| 2026-12-13 | PostgreSQL, one database per tenant plus a central one | Isolation and per-tenant restore |
+| 2026-12-13 | Payroll and salary are their own NestJS service | Owner's choice |
+| 2026-12-13 | Attendance, devices, live location, shifts and roster are one NestJS service | Devices and live location are managed apart from the core (owner); shifts follow because the daily job needs them |
+| 2026-12-13 | Core, payroll and attendance each own a schema in the tenant database | No service writes another's data; one restore point |
+| 2026-12-13 | Daily attendance job runs at 00:01 UTC and creates today and tomorrow | Every timezone has its row before the shift starts |
+| 2026-12-13 | HRM includes Report Studio and Assets | Owner's choice |
+| 2026-12-13 | Plan approved; first repositories created | |
