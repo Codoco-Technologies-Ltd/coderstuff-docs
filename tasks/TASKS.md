@@ -20,7 +20,7 @@ Tasks of a milestone are split further, if needed, when the milestone starts.
 - [x] T011 [core-api] Central database: tenants, domains, users, memberships — migrations reversible
 - [x] T012 [core-api] Database-per-tenant resolution for HTTP, queue, cache, files — isolation tests pass
 - [x] T013 [core-api] Resumable provisioning job with seed data — a tenant is created and repaired on retry
-- [ ] T014 [core-api] Sign-in, refresh, logout, password reset, MFA, sessions and devices — tests pass
+- [x] T014 [core-api] Sign-in, refresh, logout, password reset, MFA, sessions and devices — tests pass
 - [ ] T015 [web] Sign-in, organisation switch, profile, devices — checked at mobile and desktop widths
 - [ ] T016 [infra] Migrate all tenant databases in deploy, with failure report — works on three tenants
 

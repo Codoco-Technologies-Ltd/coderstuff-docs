@@ -81,6 +81,11 @@ phone or ID stay managed.
 
 Platform staff are a separate table, on the console's own domain, and can never sign in to a company address.
 
+## Built in T014 (2026-12-13)
+Signing out and suspension are enforced by checking the session row on every request; the Redis sign-out list comes
+when another service verifies tokens. Still to build: platform console sign-in, member management, one-time passwords
+from HR, the email verification code and the sign-up API.
+
 ## Tenant lifecycle
 ```
 requested → on_review → trial → active → past_due → grace → suspended → cancelled → deleted
