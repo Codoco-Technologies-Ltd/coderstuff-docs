@@ -11,7 +11,7 @@ Tasks of a milestone are split further, if needed, when the milestone starts.
 - [x] T004 [infra] Reusable CI: lint, types, tests, build, secret and dependency scan, image — used by a sample repo
 - [x] T005 [core-api] Laravel skeleton with module folders, Pint, tests, health and readiness endpoints — CI green
 - [x] T006 [shared-ts] API client, types, design tokens, published package — installable from web
-- [ ] T007 [web] React skeleton: routing, layout, theme, i18n, right-to-left, error states — builds, loads locally
+- [x] T007 [web] React skeleton: routing, layout, theme, i18n, right-to-left, error states — builds, loads locally
 - [ ] T008 [landlord-web] Same skeleton for the landlord console — builds, loads locally
 - [ ] T009 [infra] Logs, metrics, traces, error tracking — a request is visible end to end
 
