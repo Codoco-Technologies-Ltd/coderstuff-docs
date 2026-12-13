@@ -9,7 +9,7 @@ Tasks of a milestone are split further, if needed, when the milestone starts.
 - [x] T002 [docs] Push plan, decisions, contribution and branch rules — files on main
 - [x] T003 [infra] Docker Compose: PostgreSQL, PgBouncer, Redis, RabbitMQ, MinIO, Cerbos, Mailpit, Traefik — one command, all healthy
 - [x] T004 [infra] Reusable CI: lint, types, tests, build, secret and dependency scan, image — used by a sample repo
-- [ ] T005 [core-api] Laravel skeleton with module folders, Pint, tests, health and readiness endpoints — CI green
+- [x] T005 [core-api] Laravel skeleton with module folders, Pint, tests, health and readiness endpoints — CI green
 - [ ] T006 [shared-ts] API client, types, design tokens, published package — installable from web
 - [ ] T007 [web] React skeleton: routing, layout, theme, i18n, right-to-left, error states — builds, loads locally
 - [ ] T008 [landlord-web] Same skeleton for the landlord console — builds, loads locally
