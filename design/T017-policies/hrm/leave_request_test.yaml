@@ -1,0 +1,78 @@
+name: hrm.leave_request
+
+principals:
+  # A manager asking to approve: reach is their reports, themselves included or not by the role.
+  manager:
+    id: u-manager
+    roles: [member]
+    attr:
+      own_ids: [u-manager]
+      reach: { all: false, person_ids: [u-report, u-manager], department_ids: [], branch_ids: [], company_ids: [] }
+  branch_hr:
+    id: u-hr
+    roles: [member]
+    attr:
+      own_ids: [u-hr]
+      reach: { all: false, person_ids: [], department_ids: [], branch_ids: [b-sylhet], company_ids: [] }
+  owner:
+    id: u-owner
+    roles: [member]
+    attr:
+      own_ids: [u-owner]
+      reach: { all: true, person_ids: [], department_ids: [], branch_ids: [], company_ids: [] }
+  no_grant:
+    id: u-none
+    roles: [member]
+    attr:
+      own_ids: [u-none]
+      reach: { all: false, person_ids: [], department_ids: [], branch_ids: [], company_ids: [] }
+
+resources:
+  report_pending: &pending
+    kind: hrm.leave_request
+    id: l1
+    attr: { person_id: u-report, department_id: d-ops, branch_id: b-dhaka, company_id: c1, status: pending }
+  report_approved:
+    kind: hrm.leave_request
+    id: l2
+    attr: { person_id: u-report, department_id: d-ops, branch_id: b-dhaka, company_id: c1, status: approved }
+  managers_own:
+    kind: hrm.leave_request
+    id: l3
+    attr: { person_id: u-manager, department_id: d-ops, branch_id: b-dhaka, company_id: c1, status: pending }
+  owners_own:
+    kind: hrm.leave_request
+    id: l4
+    attr: { person_id: u-owner, department_id: null, branch_id: null, company_id: c1, status: pending }
+  sylhet:
+    kind: hrm.leave_request
+    id: l5
+    attr: { person_id: u-other, department_id: d-ops, branch_id: b-sylhet, company_id: c1, status: pending }
+
+tests:
+  - name: reach decides which records
+    input: { principals: [manager], resources: [report_pending, sylhet], actions: [approve] }
+    expected:
+      - { principal: manager, resource: report_pending, actions: { approve: EFFECT_ALLOW } }
+      - { principal: manager, resource: sylhet, actions: { approve: EFFECT_DENY } }
+  - name: nobody approves their own
+    input: { principals: [manager, owner], resources: [managers_own, owners_own], actions: [approve] }
+    expected:
+      - { principal: manager, resource: managers_own, actions: { approve: EFFECT_DENY } }
+      - { principal: manager, resource: owners_own, actions: { approve: EFFECT_DENY } }
+      - { principal: owner, resource: managers_own, actions: { approve: EFFECT_ALLOW } }
+      - { principal: owner, resource: owners_own, actions: { approve: EFFECT_DENY } }
+  - name: a decided request cannot be edited
+    input: { principals: [owner], resources: [report_approved], actions: [update, view] }
+    expected:
+      - { principal: owner, resource: report_approved, actions: { update: EFFECT_DENY, view: EFFECT_ALLOW } }
+  - name: a named branch limits to that branch
+    input: { principals: [branch_hr], resources: [sylhet, report_pending], actions: [view] }
+    expected:
+      - { principal: branch_hr, resource: sylhet, actions: { view: EFFECT_ALLOW } }
+      - { principal: branch_hr, resource: report_pending, actions: { view: EFFECT_DENY } }
+  - name: no permission means nothing, and unknown actions are denied
+    input: { principals: [no_grant, owner], resources: [report_pending], actions: [view, delete] }
+    expected:
+      - { principal: no_grant, resource: report_pending, actions: { view: EFFECT_DENY, delete: EFFECT_DENY } }
+      - { principal: owner, resource: report_pending, actions: { view: EFFECT_ALLOW, delete: EFFECT_DENY } }

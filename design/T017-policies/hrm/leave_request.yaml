@@ -1,0 +1,22 @@
+apiVersion: api.cerbos.dev/v1
+resourcePolicy:
+  resource: hrm.leave_request
+  version: default
+  variables:
+    import: [scope]
+  rules:
+    # Roles live in the company's database; the app sends the reach of the asked permission, empty when not granted.
+    - actions: [view, create, update, approve, export]
+      effect: EFFECT_ALLOW
+      roles: [member]
+      condition: { match: { expr: V.in_reach } }
+
+    # Business rules. A deny wins over every role, the owner's included.
+    - actions: [approve]
+      effect: EFFECT_DENY
+      roles: [member]
+      condition: { match: { expr: R.attr.person_id in P.attr.own_ids } }
+    - actions: [update]
+      effect: EFFECT_DENY
+      roles: [member]
+      condition: { match: { expr: R.attr.status != "pending" } }
