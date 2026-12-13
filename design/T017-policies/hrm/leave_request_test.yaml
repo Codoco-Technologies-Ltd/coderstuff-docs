@@ -1,34 +1,59 @@
 name: hrm.leave_request
 
 principals:
-  # A manager asking to approve: reach is their reports, themselves included or not by the role.
-  manager:
+  # The app sends the reach of one action, and names that action.
+  manager_approve:
     id: u-manager
     roles: [member]
     attr:
+      action: approve
       own_ids: [u-manager]
       reach: { all: false, person_ids: [u-report, u-manager], department_ids: [], branch_ids: [], company_ids: [] }
-  branch_hr:
+  branch_hr_view:
     id: u-hr
     roles: [member]
     attr:
+      action: view
       own_ids: [u-hr]
       reach: { all: false, person_ids: [], department_ids: [], branch_ids: [b-sylhet], company_ids: [] }
-  owner:
+  owner_approve:
     id: u-owner
     roles: [member]
     attr:
+      action: approve
       own_ids: [u-owner]
       reach: { all: true, person_ids: [], department_ids: [], branch_ids: [], company_ids: [] }
-  no_grant:
+  owner_view:
+    id: u-owner
+    roles: [member]
+    attr:
+      action: view
+      own_ids: [u-owner]
+      reach: { all: true, person_ids: [], department_ids: [], branch_ids: [], company_ids: [] }
+  owner_update:
+    id: u-owner
+    roles: [member]
+    attr:
+      action: update
+      own_ids: [u-owner]
+      reach: { all: true, person_ids: [], department_ids: [], branch_ids: [], company_ids: [] }
+  owner_create:
+    id: u-owner
+    roles: [member]
+    attr:
+      action: create
+      own_ids: [u-owner]
+      reach: { all: true, person_ids: [], department_ids: [], branch_ids: [], company_ids: [] }
+  none_view:
     id: u-none
     roles: [member]
     attr:
+      action: view
       own_ids: [u-none]
       reach: { all: false, person_ids: [], department_ids: [], branch_ids: [], company_ids: [] }
 
 resources:
-  report_pending: &pending
+  report_pending:
     kind: hrm.leave_request
     id: l1
     attr: { person_id: u-report, department_id: d-ops, branch_id: b-dhaka, company_id: c1, status: pending }
@@ -51,28 +76,38 @@ resources:
 
 tests:
   - name: reach decides which records
-    input: { principals: [manager], resources: [report_pending, sylhet], actions: [approve] }
+    input: { principals: [manager_approve], resources: [report_pending, sylhet], actions: [approve] }
     expected:
-      - { principal: manager, resource: report_pending, actions: { approve: EFFECT_ALLOW } }
-      - { principal: manager, resource: sylhet, actions: { approve: EFFECT_DENY } }
+      - { principal: manager_approve, resource: report_pending, actions: { approve: EFFECT_ALLOW } }
+      - { principal: manager_approve, resource: sylhet, actions: { approve: EFFECT_DENY } }
   - name: nobody approves their own
-    input: { principals: [manager, owner], resources: [managers_own, owners_own], actions: [approve] }
+    input: { principals: [manager_approve, owner_approve], resources: [managers_own, owners_own], actions: [approve] }
     expected:
-      - { principal: manager, resource: managers_own, actions: { approve: EFFECT_DENY } }
-      - { principal: manager, resource: owners_own, actions: { approve: EFFECT_DENY } }
-      - { principal: owner, resource: managers_own, actions: { approve: EFFECT_ALLOW } }
-      - { principal: owner, resource: owners_own, actions: { approve: EFFECT_DENY } }
-  - name: a decided request cannot be edited
-    input: { principals: [owner], resources: [report_approved], actions: [update, view] }
+      - { principal: manager_approve, resource: managers_own, actions: { approve: EFFECT_DENY } }
+      - { principal: manager_approve, resource: owners_own, actions: { approve: EFFECT_DENY } }
+      - { principal: owner_approve, resource: managers_own, actions: { approve: EFFECT_ALLOW } }
+      - { principal: owner_approve, resource: owners_own, actions: { approve: EFFECT_DENY } }
+  - name: the reach of one action allows no other
+    input: { principals: [owner_view], resources: [report_pending], actions: [view, create, update, approve, export] }
     expected:
-      - { principal: owner, resource: report_approved, actions: { update: EFFECT_DENY, view: EFFECT_ALLOW } }
+      - { principal: owner_view, resource: report_pending, actions: { view: EFFECT_ALLOW, create: EFFECT_DENY, update: EFFECT_DENY, approve: EFFECT_DENY, export: EFFECT_DENY } }
+  - name: a request cannot be created as already decided
+    input: { principals: [owner_create], resources: [report_pending, report_approved], actions: [create] }
+    expected:
+      - { principal: owner_create, resource: report_pending, actions: { create: EFFECT_ALLOW } }
+      - { principal: owner_create, resource: report_approved, actions: { create: EFFECT_DENY } }
+  - name: an update cannot touch or produce a decided request
+    input: { principals: [owner_update], resources: [report_pending, report_approved], actions: [update] }
+    expected:
+      - { principal: owner_update, resource: report_pending, actions: { update: EFFECT_ALLOW } }
+      - { principal: owner_update, resource: report_approved, actions: { update: EFFECT_DENY } }
   - name: a named branch limits to that branch
-    input: { principals: [branch_hr], resources: [sylhet, report_pending], actions: [view] }
+    input: { principals: [branch_hr_view], resources: [sylhet, report_pending], actions: [view] }
     expected:
-      - { principal: branch_hr, resource: sylhet, actions: { view: EFFECT_ALLOW } }
-      - { principal: branch_hr, resource: report_pending, actions: { view: EFFECT_DENY } }
+      - { principal: branch_hr_view, resource: sylhet, actions: { view: EFFECT_ALLOW } }
+      - { principal: branch_hr_view, resource: report_pending, actions: { view: EFFECT_DENY } }
   - name: no permission means nothing, and unknown actions are denied
-    input: { principals: [no_grant, owner], resources: [report_pending], actions: [view, delete] }
+    input: { principals: [none_view, owner_view], resources: [report_pending], actions: [view, delete] }
     expected:
-      - { principal: no_grant, resource: report_pending, actions: { view: EFFECT_DENY, delete: EFFECT_DENY } }
-      - { principal: owner, resource: report_pending, actions: { view: EFFECT_ALLOW, delete: EFFECT_DENY } }
+      - { principal: none_view, resource: report_pending, actions: { view: EFFECT_DENY, delete: EFFECT_DENY } }
+      - { principal: owner_view, resource: report_pending, actions: { view: EFFECT_ALLOW, delete: EFFECT_DENY } }

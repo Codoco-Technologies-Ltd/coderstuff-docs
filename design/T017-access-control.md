@@ -93,6 +93,7 @@ The app sends Cerbos:
 | Principal attribute | Holds |
 |---|---|
 | `id`, `roles` | tenant user id; always `["member"]` |
+| `action` | the one action the reach was built for; each allow rule names it |
 | `own_ids` | my user and employee ids, plus those of anyone I act for |
 | `reach.all` | true for `tenant` scope |
 | `reach.person_ids` | ids from `self`, `reports`, `team` |
@@ -105,7 +106,11 @@ Every record sends `person_id` (who it is about: employee id, or user id where t
 - **Lists, exports, reports:** `PlanResources` returns a filter that becomes SQL. It returns "always denied" for no
   permission and "always allowed" for `tenant` scope. A filter the adapter cannot translate fails the request; it is
   never dropped.
-- One request has one reach, so actions with different scopes are asked separately.
+- One request has one reach and names its action; the policy denies every other action. A screen that needs several
+  buttons asks once per action.
+- **Updates are checked twice:** the record as it is, and as it would be after the change. So an edit cannot move a
+  record out of reach, to another person, or into a decided state.
+- Fields that record a decision (such as `status`) are set only by their own action, such as `approve`.
 - "Why was this denied?" shows which step said no: permission, scope or a named rule.
 
 `shortcut:` reach is sent as lists of ids. Past a few thousand ids in one filter, switch that scope to a join.
@@ -120,7 +125,7 @@ core-api/policies/
 Payroll and attendance keep theirs in their own repositories. A deploy puts the folders together for Cerbos; module
 names keep them from clashing. How they share `scope.yaml` is settled with the first of those services.
 
-A working sample is in `T017-policies/`. On 2026-12-13 its 14 tests passed on Cerbos 0.58.0, and the list filters for
+A working sample is in `T017-policies/`. On 2026-12-13 its tests passed on Cerbos 0.58.0, and the list filters for
 own records, reports plus a branch, everything and no permission came out as expected:
 
 ```
@@ -128,6 +133,7 @@ docker run --rm -v "$PWD/T017-policies:/policies:ro" ghcr.io/cerbos/cerbos:0.58.
 ```
 
 ## Tests that block release
+- One action's reach allows no other action. Nothing can be created or updated into an approved state.
 - A permission matrix per module: every built-in role against every action.
 - For each resource, the list filter and the single check agree on the same records.
 - No role reaches another company. Nobody approves their own. Nobody grants more than they hold.
