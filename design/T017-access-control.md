@@ -141,6 +141,11 @@ docker run --rm -v "$PWD/T017-policies:/policies:ro" ghcr.io/cerbos/cerbos:0.58.
 - No role reaches another company. Nobody approves their own. Nobody grants more than they hold.
 - An expired assignment stops working at once.
 
+## Built in T018 (2026-12-13)
+Roles, assignments and the registry. Ownership stays the membership flag, so the Owner role cannot be assigned or taken
+away. Below company-wide, access can be given only within units the giver is limited to. Only the owner is required to use
+two-step sign-in; whether role administrators must too is open.
+
 ## Not in this design
 Record sharing, field masking rules, delegation and segregation-of-duty pairs (T020), context rules such as office
 network only, API keys, plan limits, platform staff roles.

@@ -26,7 +26,7 @@ Tasks of a milestone are split further, if needed, when the milestone starts.
 
 ## M2 Access control and audit
 - [x] T017 [docs] Permission naming, data scopes, policy layout — approved
-- [ ] T018 [core-api] Permission registry, roles, assignments, system roles — matrix tests
+- [x] T018 [core-api] Permission registry, roles, assignments, system roles — matrix tests
 - [ ] T019 [core-api] Cerbos integration with query-plan filters and data scopes — list and single checks agree
 - [ ] T020 [core-api] Field masking, segregation of duties, temporary grants — tests pass
 - [ ] T021 [core-api] Append-only audit log and viewer API — cannot be updated or deleted
