@@ -103,6 +103,7 @@ A queued job, one row per step, safe to run again from the failed step:
 `create database → create database users → migrate → seed defaults → create owner → assign address → mark ready`.
 Each step checks whether it is already done. The company is usable only after the last step.
 The database name is generated (`t_<id>`), never taken from user input.
+The database-users step is added with the payroll and attendance services (decided 2026-12-13 while building T013).
 
 ## Finding the company (every request)
 `Host` header → `domains` table (cached) → tenant → database connection, set in one place.
