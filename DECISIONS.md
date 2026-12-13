@@ -15,3 +15,7 @@ Add a row when a decision is made. Do not edit old rows; add a new one that repl
 | 2026-12-13 | HRM includes Report Studio and Assets | Owner's choice |
 | 2026-12-13 | Plan approved; first repositories created | |
 | 2026-12-13 | SeaweedFS replaces MinIO for local and on-premise object storage | MinIO official images are no longer published; SeaweedFS is Apache-2.0 and speaks S3 |
+
+## Visual design (2026-12-13)
+Tenant and landlord consoles use the dark, orange-accent look in `design/dashboards.html` (from the owner's reference; design only).
+Fonts: Space Grotesk, with Anek Bangla for Bangla. White text on the bright orange buttons is 3.6:1, below WCAG AA 4.5:1; the owner accepted this.
