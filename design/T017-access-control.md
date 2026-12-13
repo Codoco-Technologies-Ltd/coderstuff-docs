@@ -150,6 +150,11 @@ two-step sign-in; whether role administrators must too is open.
 `Access\Policy` in core-api checks records and filters lists, proved to agree. Where a **deny** rule reads a missing fact,
 the list is stricter than the single check, never looser. `reports` and the organisation scopes wait for HR.
 
+## Built in T020 (2026-12-13)
+Duty rules in `policies/_shared/duties.yaml` (an approval needs `prepared_by`), `Access\Fields` for hidden and masked
+fields, `core.delegations` with `/v1/delegations` (90 days at most). Temporary grants are assignment expiry (T018).
+Not built: configurable pairs of roles one person may not hold together.
+
 ## Not in this design
 Record sharing, field masking rules, delegation and segregation-of-duty pairs (T020), context rules such as office
 network only, API keys, plan limits, platform staff roles.
