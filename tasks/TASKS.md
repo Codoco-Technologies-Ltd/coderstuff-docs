@@ -29,7 +29,7 @@ Tasks of a milestone are split further, if needed, when the milestone starts.
 - [x] T018 [core-api] Permission registry, roles, assignments, system roles — matrix tests
 - [x] T019 [core-api] Cerbos integration with query-plan filters and data scopes — list and single checks agree
 - [x] T020 [core-api] Field masking, segregation of duties, temporary grants — tests pass
-- [ ] T021 [core-api] Append-only audit log and viewer API — cannot be updated or deleted
+- [x] T021 [core-api] Append-only audit log and viewer API — cannot be updated or deleted
 - [ ] T022 [web] Users, roles, permission editor, "why denied", audit log — keyboard operable
 
 ## M3 Shared engines
@@ -93,6 +93,7 @@ Tasks of a milestone are split further, if needed, when the milestone starts.
 ## M10 Launch hardening
 - [ ] T065 [infra] Production and staging on Kubernetes, load balancer, WAF, autoscale — deploy and rollback
 - [ ] T066 [infra] Backups, point-in-time and per-tenant restore — drill recorded
+- [ ] T075 [infra] Separate database users for migrations and the running app — the app cannot alter the audit tables
 - [ ] T067 [all] Load test and performance fixes — targets met
 - [ ] T068 [all] Penetration test and fixes — no high findings open
 - [ ] T069 [infra] On-premise installer and upgrade path — clean install works

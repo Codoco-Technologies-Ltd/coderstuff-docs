@@ -155,6 +155,10 @@ Duty rules in `policies/_shared/duties.yaml` (an approval needs `prepared_by`), 
 fields, `core.delegations` with `/v1/delegations` (90 days at most). Temporary grants are assignment expiry (T018).
 Not built: configurable pairs of roles one person may not hold together.
 
+## Built in T021 (2026-12-13)
+`GET /v1/audit` with `core.audit.view`; both audit logs refuse changes. Exports, approvals and views of sensitive fields
+are recorded by the modules that add them, which also set `on_behalf_of` for borrowed access.
+
 ## Not in this design
 Record sharing, field masking rules, delegation and segregation-of-duty pairs (T020), context rules such as office
 network only, API keys, plan limits, platform staff roles.
