@@ -25,7 +25,7 @@ Tasks of a milestone are split further, if needed, when the milestone starts.
 - [x] T016 [infra] Migrate all tenant databases in deploy, with failure report — works on three tenants
 
 ## M2 Access control and audit
-- [ ] T017 [docs] Permission naming, data scopes, policy layout — approved
+- [x] T017 [docs] Permission naming, data scopes, policy layout — approved
 - [ ] T018 [core-api] Permission registry, roles, assignments, system roles — matrix tests
 - [ ] T019 [core-api] Cerbos integration with query-plan filters and data scopes — list and single checks agree
 - [ ] T020 [core-api] Field masking, segregation of duties, temporary grants — tests pass

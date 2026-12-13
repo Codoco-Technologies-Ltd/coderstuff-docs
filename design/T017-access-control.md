@@ -1,13 +1,15 @@
 # T017: Permissions, data scopes and policy layout
 
-Status: **waiting for approval** (2026-12-13). Builds T018 to T022. Extends `../plan/03-ACCESS-CONTROL.md`.
+Status: **approved** (2026-12-13). Builds T018 to T022. Extends `../plan/03-ACCESS-CONTROL.md`.
 
 ## Goal
 Each company decides who may do what, on which records, without us editing files for them. Lists, exports and reports
 follow the same rule as opening one record.
 
 ## Your choices
-| # | Proposed | Instead of |
+All four approved.
+
+| # | Chosen | Instead of |
 |---|---|---|
 | 1 | No one approves their own request, the company owner included | owner may approve their own |
 | 2 | A person can hold several roles; roles do **not** inherit from each other | role inheritance (the plan mentions it) |

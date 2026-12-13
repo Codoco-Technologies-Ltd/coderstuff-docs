@@ -23,3 +23,7 @@ Fonts: Space Grotesk, with Anek Bangla for Bangla. White text on the bright oran
 ## Observability (2026-12-13)
 OpenTelemetry to Grafana (Tempo, Loki, Prometheus); locally the `grafana/otel-lgtm` image. No Sentry for now: errors are read in Grafana.
 Choose an error grouping and alerting tool, and scrub personal data from exception messages, before production.
+
+## Access control (2026-12-13)
+Approved in `design/T017-access-control.md`: nobody approves their own request, the company owner included; roles do not
+inherit (a person holds several); built-in roles are read-only and can be copied; each service keeps its own Cerbos policies.

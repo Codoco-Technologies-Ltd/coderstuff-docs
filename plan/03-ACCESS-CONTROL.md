@@ -11,7 +11,7 @@ Default is deny. An explicit deny wins.
 ## Kinds of control
 | Kind | Meaning | Example |
 |---|---|---|
-| RBAC | Roles carry permissions; roles can inherit | HR manager approves leave |
+| RBAC | Roles carry permissions; a person can hold several | HR manager approves leave |
 | ABAC | Attributes of user, record, context | Only own branch; only amounts below a limit |
 | PBAC | Versioned, tested policy files | Payroll locked after approval |
 | ReBAC (relationship) | Org chart and ownership | Line manager sees direct and indirect reports |
