@@ -146,6 +146,10 @@ Roles, assignments and the registry. Ownership stays the membership flag, so the
 away. Below company-wide, access can be given only within units the giver is limited to. Only the owner is required to use
 two-step sign-in; whether role administrators must too is open.
 
+## Built in T019 (2026-12-13)
+`Access\Policy` in core-api checks records and filters lists, proved to agree. Where a **deny** rule reads a missing fact,
+the list is stricter than the single check, never looser. `reports` and the organisation scopes wait for HR.
+
 ## Not in this design
 Record sharing, field masking rules, delegation and segregation-of-duty pairs (T020), context rules such as office
 network only, API keys, plan limits, platform staff roles.
