@@ -110,7 +110,9 @@ Every record sends `person_id` (who it is about: employee id, or user id where t
   buttons asks once per action.
 - **Updates are checked twice:** the record as it is, and as it would be after the change. So an edit cannot move a
   record out of reach, to another person, or into a decided state.
-- Fields that record a decision (such as `status`) are set only by their own action, such as `approve`.
+- Fields that record a decision (such as `status`) are set only by their own action, such as `approve`, and only from
+  the state that awaits it.
+- What protects a record is written into the **allow** condition. A deny rule is skipped when an attribute is missing.
 - "Why was this denied?" shows which step said no: permission, scope or a named rule.
 
 `shortcut:` reach is sent as lists of ids. Past a few thousand ids in one filter, switch that scope to a join.

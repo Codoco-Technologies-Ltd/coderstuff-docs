@@ -73,8 +73,26 @@ resources:
     kind: hrm.leave_request
     id: l5
     attr: { person_id: u-other, department_id: d-ops, branch_id: b-sylhet, company_id: c1, status: pending }
+  no_status:
+    kind: hrm.leave_request
+    id: l6
+    attr: { person_id: u-report, department_id: d-ops, branch_id: b-dhaka, company_id: c1 }
+  no_person:
+    kind: hrm.leave_request
+    id: l7
+    attr: { department_id: d-ops, branch_id: b-dhaka, company_id: c1, status: pending }
 
 tests:
+  - name: only a pending request can be approved, and missing facts refuse
+    input: { principals: [owner_approve], resources: [report_approved, no_status, no_person], actions: [approve] }
+    expected:
+      - { principal: owner_approve, resource: report_approved, actions: { approve: EFFECT_DENY } }
+      - { principal: owner_approve, resource: no_status, actions: { approve: EFFECT_DENY } }
+      - { principal: owner_approve, resource: no_person, actions: { approve: EFFECT_DENY } }
+  - name: a request without a status cannot be created or edited
+    input: { principals: [owner_create], resources: [no_status], actions: [create] }
+    expected:
+      - { principal: owner_create, resource: no_status, actions: { create: EFFECT_DENY } }
   - name: reach decides which records
     input: { principals: [manager_approve], resources: [report_pending, sylhet], actions: [approve] }
     expected:
