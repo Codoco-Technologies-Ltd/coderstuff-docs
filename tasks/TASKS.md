@@ -33,7 +33,7 @@ Tasks of a milestone are split further, if needed, when the milestone starts.
 - [x] T022 [web] Users, roles, permission editor, "why denied", audit log — keyboard operable
 
 ## M3 Shared engines
-- [ ] T023 [core-api] Companies, locations, departments, settings, currency, timezone, language — tests
+- [x] T023 [core-api] Companies, locations, departments, settings, currency, timezone, language — tests
 - [ ] T024 [core-api] Files with tenant paths, virus scan, signed links — tests
 - [ ] T025 [core-api] Custom fields and form builder — validated on server
 - [ ] T026 [core-api] Approval engine: versioned pipelines, routes, delegation, escalation — tests
