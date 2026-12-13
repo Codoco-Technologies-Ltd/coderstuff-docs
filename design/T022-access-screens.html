@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en" class="dark">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>T022 · Users, roles and audit log</title>
+<style>
+  :root { --ground:#f3f3f4; --raised:#f8f8f9; --fg:#17171a; --muted:#55555d; --line:#e2e2e5; --control:#808088; --accent:#b23806; --ok:#12703c; --warn:#855300; --danger:#b4232a;
+    --panel:linear-gradient(160deg,#fff,#f8f8f9); --back:radial-gradient(120% 70% at 75% 0%,#fff,#f3f3f4 55%,#ececee); --shadow:0 1px 2px rgb(23 23 26/.06); }
+  .dark { --ground:#09090a; --raised:#1f1f22; --fg:#f5f5f6; --muted:#a4a4ab; --line:#2a2a2e; --control:#72727b; --accent:#ff7a45; --ok:#4ade80; --warn:#f5b642; --danger:#ff6b74;
+    --panel:linear-gradient(160deg,#1d1d20,#111113 55%,#0d0d0f); --back:radial-gradient(60% 48% at 58% 0%,#46464b,#1a1a1c 55%,#08080a); --shadow:inset 0 1px 0 rgb(255 255 255/.07); }
+  * { box-sizing:border-box; margin:0 }
+  body { font:14px/1.5 "Space Grotesk","Anek Bangla",system-ui,sans-serif; color:var(--fg); background:var(--ground); padding:16px }
+  h1 { font-size:20px } h2 { font-size:16px } h3 { font-size:14px } p { max-width:68ch }
+  a { color:var(--accent); font-weight:600 }
+  :focus-visible { outline:2px solid var(--accent); outline-offset:2px }
+  .muted { color:var(--muted) }
+  .bar,.row { display:flex; flex-wrap:wrap; gap:8px; align-items:center }
+  .between { justify-content:space-between }
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:36px; padding:0 16px; border:0; border-radius:999px; background:var(--raised); color:var(--fg); box-shadow:var(--shadow); font:600 14px/1 inherit; cursor:pointer; white-space:nowrap }
+  .btn:disabled { opacity:.55 }
+  .primary { background:linear-gradient(135deg,#f4470c,#dd3902); color:#fff }
+  .danger { color:var(--danger) }
+  .btn[aria-pressed=true] { outline:2px solid var(--accent) }
+  .note { border-inline-start:3px solid var(--accent); padding-inline-start:12px; margin:8px 0 16px; max-width:80ch }
+  .frame { container-type:inline-size; margin:0 auto; border:1px solid var(--line); border-radius:16px; background:var(--back); min-height:640px; overflow:hidden }
+  .frame.phone { max-width:375px }
+  .shell { display:grid; grid-template-columns:13rem minmax(0,1fr); min-height:640px }
+  .side { border-inline-end:1px solid var(--line); padding:12px; display:flex; flex-direction:column; gap:4px; color:var(--muted) }
+  .side span { padding:6px 8px; border-radius:10px }
+  .side span.on { background:var(--raised); color:var(--fg) }
+  .side small { margin-top:10px; padding:8px 8px 2px; border-top:1px solid var(--line); font-size:12px }
+  .main { padding:16px; display:flex; flex-direction:column; gap:12px; min-width:0 }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:16px; box-shadow:var(--shadow); padding:16px; display:flex; flex-direction:column; gap:12px; min-width:0 }
+  label { display:flex; flex-direction:column; gap:4px; font-weight:600 }
+  input,select { min-height:40px; padding:0 12px; border:1px solid var(--control); border-radius:10px; background:var(--ground); color:var(--fg); font:400 16px inherit; min-width:0; max-width:100% }
+  input[type=checkbox] { min-height:0; width:18px; height:18px; accent-color:#dd3902 }
+  table { width:100%; border-collapse:collapse; text-align:start }
+  th { text-align:start; color:var(--muted); font-weight:600; font-size:13px; padding:6px 8px; border-bottom:1px solid var(--line) }
+  td { padding:10px 8px; border-bottom:1px solid var(--line); vertical-align:top }
+  tr:last-child td { border:0 }
+  th button { background:none; border:0; color:inherit; font:inherit; cursor:pointer }
+  .chip { display:inline-block; padding:2px 10px; border-radius:999px; background:color-mix(in srgb,currentColor 12%,transparent); font-size:13px; font-weight:600; white-space:nowrap }
+  .ok { color:var(--ok) } .warn { color:var(--warn) } .bad { color:var(--danger) }
+  .answer { border:1px solid currentColor; border-radius:10px; padding:12px }
+  .answer p { color:var(--fg) }
+  .perm { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; align-items:center; padding:8px 0; border-top:1px solid var(--line) }
+  .check { flex-direction:row; align-items:center; gap:10px; font-weight:400 }
+  pre { font:12px/1.5 ui-monospace,monospace; white-space:pre-wrap; overflow-wrap:anywhere; background:var(--ground); border-radius:10px; padding:8px; margin-top:6px }
+  summary { cursor:pointer; color:var(--accent); font-weight:600 }
+  .hamb { display:none }
+  @container (max-width:640px) {
+    .shell { grid-template-columns:1fr } .side { display:none } .hamb { display:inline-flex; margin-inline-end:auto }
+    table,tbody,tr,td { display:block } thead { display:none }
+    tr { border-bottom:1px solid var(--line); padding:8px 0 } td { border:0; padding:2px 0 }
+    td[data-l]::before { content:attr(data-l) ": "; color:var(--muted) }
+  }
+</style>
+
+<h1>T022 · Users, roles and audit log</h1>
+<p class="muted">Who: a company's owner, admin or auditor. Task: see who can do what, change it safely, and see what happened.</p>
+<div class="bar" id="tabs" style="margin-top:12px"></div>
+<div class="bar" style="margin-top:6px">
+  <button class="btn" onclick="document.documentElement.classList.toggle('dark')">Light / dark</button>
+  <button class="btn" onclick="document.getElementById('frame').classList.toggle('phone')">Phone / desktop width</button>
+</div>
+<p class="note" id="note"></p>
+<div class="frame" id="frame"></div>
+
+<script>
+const primary = (t) => `<button class="btn primary">${t}</button>`;
+const btn = (t, c = "") => `<button class="btn ${c}">${t}</button>`;
+const chip = (t, c = "") => `<span class="chip ${c}">${t}</span>`;
+const field = (label, control) => `<label>${label}${control}</label>`;
+const select = (options) => `<select>${options.map((o) => `<option>${o}</option>`).join("")}</select>`;
+const head = (title, action = "") => `<div class="row between"><h1>${title}</h1>${action}</div>`;
+const pager = (text) => `<div class="row between"><span class="muted">${text}</span><span class="row"><button class="btn" disabled>Previous</button>${btn("Next")}</span></div>`;
+const table = (cols, rows) => `<table><thead><tr>${cols.map((c) => `<th>${c}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((cell, i) => `<td data-l="${cols[i].replace(/<[^>]+>/g, "").replace(" ↑", "")}">${cell}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+const shell = (on, body) => `<div class="shell"><nav class="side" aria-label="Main menu"><strong style="color:var(--fg);padding:0 8px">CoderStuff One</strong><small>General</small><span>Home</span><span>Employees</span><span>Attendance</span><small>Administration</small>${["Users", "Roles", "Audit log"].map((n) => `<span class="${n === on ? "on" : ""}">${n}</span>`).join("")}</nav>
+  <div class="main"><div class="row" style="justify-content:flex-end"><button class="btn hamb" aria-label="Open menu">☰</button>${btn("English")}${btn("Acme · Rina ▾")}</div>${body}</div></div>`;
+
+const users = shell("Users", head("Users") + `
+  <div class="row">${field("Search", `<input type="search" placeholder="Name or email">`)}${field("Role", select(["All roles", "Owner", "Admin", "HR", "Manager", "Employee"]))}${field("Status", select(["Active", "Suspended", "Removed", "All"]))}</div>
+  <section class="panel">${table(['<button aria-label="Sort by name">Name ↑</button>', "Signs in with", "Roles", "Status"], [
+    ['<a href="#">Karim Hossain</a>', "karim@example.com", chip("Manager") + " " + chip("Employee"), chip("✓ Active", "ok")],
+    ['<a href="#">Nusrat Jahan</a>', "EMP-042", chip("Employee"), chip("✓ Active", "ok")],
+    ['<a href="#">Rina Akter</a>', "rina@example.com", chip("Owner"), chip("✓ Active", "ok")],
+    ['<a href="#">Sabbir Ahmed</a>', "+880 1700 000000", '<span class="muted">No role</span>', chip("Suspended", "warn")],
+  ])}${pager("1–4 of 4")}</section>`);
+
+const roleRows = (extra) => table(["Role", "Until", "Why", "Given by", ""], [
+  ["<strong>Manager</strong>", "No end", '<span class="muted">—</span>', "Rina Akter", btn("Remove", "danger")],
+  ["<strong>Auditor</strong>", "31 Dec 2026", "Yearly audit", "Rina Akter", btn("Remove", "danger")],
+]) + extra;
+
+const answer = (cls, title, text) => `<div class="answer ${cls}" role="status"><strong>${title}</strong><p>${text}</p></div>`;
+const person = (result) => shell("Users", `<a href="#">← Users</a>` + head("Karim Hossain", chip("✓ Active", "ok")) + `<p class="muted">karim@example.com</p>
+  <section class="panel"><h2>Roles</h2>${roleRows("")}
+    <h3>Give a role</h3><div class="row" style="align-items:flex-end">${field("Role", select(["Employee", "HR", "Payroll", "Accountant", "Admin"]))}${field("Until (optional)", `<input type="date">`)}${field("Why (needed with an end date)", `<input>`)}${primary("Give role")}</div></section>
+  <section class="panel"><h2>Can Karim do this?</h2><div class="row" style="align-items:flex-end">${field("Action", select(["Give people roles", "Read the audit log", "Add roles", "See who holds which role"]))}${btn("Check")}</div>${result}</section>`);
+
+const perm = (name, control, hint = "") => `<div class="perm"><div>${name}${hint ? `<div class="muted">${hint}</div>` : ""}</div>${control}</div>`;
+const box = (label, on, off = false) => `<label class="check"><input type="checkbox" aria-label="${label}" ${on ? "checked" : ""} ${off ? "disabled" : ""}>Allowed</label>`;
+const scope = (label, value) => `<select aria-label="${label}">${["No access", "Own records", "People who report to them", "Their team", "Their department", "Their branch", "Their company", "Everything"].map((o) => `<option ${o === value ? "selected" : ""}>${o}</option>`).join("")}</select>`;
+
+const roles = shell("Roles", head("Roles", primary("New role")) + `<section class="panel">${table(["Role", "Type", "Allows", ""], [
+  ["<strong>Admin</strong>", chip("Built in"), "10 actions", btn("View") + " " + btn("Copy")],
+  ["<strong>Auditor</strong>", chip("Built in"), "4 actions", btn("View") + " " + btn("Copy")],
+  ["<strong>Employee</strong>", chip("Built in"), "Nothing yet", btn("View") + " " + btn("Copy")],
+  ["<strong>Office assistant</strong>", "Yours", "2 actions", btn("Edit") + " " + btn("Delete", "danger")],
+])}<p class="muted">Built-in roles cannot be changed. Copy one to make your own.</p></section>`);
+
+const editor = shell("Roles", `<a href="#">← Roles</a>` + head("Office assistant") + `
+  <section class="panel">${field("Role name", `<input value="Office assistant">`)}</section>
+  <section class="panel"><h2>Access control</h2>
+    ${perm("See roles and what they allow", box("See roles and what they allow", true))}
+    ${perm("Add roles", box("Add roles", false))}
+    ${perm("Give people roles", box("Give people roles", false, true), "You do not hold this, so you cannot give it.")}
+    ${perm("See who holds which role", box("See who holds which role", true))}
+    ${perm("Read the audit log", box("Read the audit log", false))}</section>
+  <section class="panel"><h2>Employees <span class="muted">(example: appears when HR is added)</span></h2>
+    ${perm("See employees", scope("See employees", "Their department"))}
+    ${perm("See salary", scope("See salary", "No access"), "Sensitive")}</section>
+  <div class="row">${primary("Save changes")}${btn("Cancel")}<span class="muted">2 changes not saved</span></div>`);
+
+const detail = (before, after) => `<details><summary>What changed</summary><pre>Before: ${before}\nAfter:  ${after}</pre></details>`;
+const audit = shell("Audit log", head("Audit log") + `
+  <div class="bar" role="tablist" aria-label="Which log"><button class="btn" role="tab" aria-selected="true" aria-pressed="true">Changes</button><button class="btn" role="tab" aria-selected="false">Sign-ins</button></div>
+  <div class="row">${field("Person", select(["Anyone", "Rina Akter", "Karim Hossain"]))}${field("What", select(["Everything", "Roles", "Role assignments", "Delegations"]))}${field("From", `<input type="date">`)}${field("To", `<input type="date">`)}</div>
+  <section class="panel">${table(["When", "Who", "What", "Details"], [
+    ["13 Dec 2026, 15:04", "Rina Akter<div class='muted'>103.4.12.8</div>", "Gave a role", detail("—", "Karim Hossain: Auditor until 31 Dec 2026")],
+    ["13 Dec 2026, 14:51", "Rina Akter<div class='muted'>103.4.12.8</div>", "Changed a role", detail("Office assistant: see roles", "Office assistant: see roles, see assignments")],
+    ["12 Dec 2026, 09:12", "Karim Hossain<div class='muted'>103.4.19.2</div>", "Ended a delegation", detail("Nusrat Jahan until 20 Dec", "Ended 12 Dec")],
+  ])}${pager("1–3 of 3 · times in your time zone")}</section>`);
+
+const state = (title, text, action = "") => `<section class="panel" style="align-items:flex-start"><h2>${title}</h2><p class="muted">${text}</p>${action}</section>`;
+const states = shell("Users", head("Screen states") + `
+  <section class="panel" role="status" aria-label="Loading">${[30, 100, 65].map((w) => `<span style="height:12px;width:${w}%;background:var(--raised);border-radius:6px"></span>`).join("")}</section>
+  ${state("No one matches", "Try another name, or clear the filters.", btn("Clear filters"))}
+  ${state("This did not load", "Check your connection and try again.", btn("Try again"))}
+  ${state("You do not have access", "Ask an administrator for the role that allows this.")}
+  <p class="ok" role="status"><strong>✓ Role given.</strong></p>
+  <p class="bad" role="alert"><strong>✕ You can only give what you hold yourself.</strong></p>
+  <section class="panel" role="alertdialog" aria-label="Confirm"><h2>Remove the Auditor role from Karim Hossain?</h2><p class="muted">Karim loses it at once.</p><div class="row">${btn("Remove role", "danger")}${btn("Cancel")}</div></section>`);
+
+const screens = {
+  "1 Users": ["Find a person. Search, filter by role and status, sort by name; 50 to a page. Phone width turns rows into cards.", users],
+  "2 A person": ["Give or remove roles, and ask “can they?”. This is the “why denied” screen.", person(answer("bad", "✕ No", "Neither of Karim’s roles (Manager, Auditor) allows “Give people roles”. Roles that do: Owner, Admin."))],
+  "Person: allowed": ["The answer names every way they hold it, including borrowed access.", person(answer("ok", "✓ Yes, across the company", "Through the Auditor role, until 31 Dec 2026."))],
+  "Person: other answers": ["The other reasons a check can give.", person(answer("warn", "Only for some records", "Through the Manager role: people who report to them. That reaches nothing until HR has reporting lines.") + answer("ok", "✓ Borrowed", "From Nusrat Jahan until 20 Dec 2026, for Nusrat’s records, never Nusrat’s own requests.") + answer("bad", "✕ No", "Karim’s account is suspended."))],
+  "3 Roles": ["Built-in roles can be viewed and copied. Your own can be edited, or deleted when nobody holds them.", roles],
+  "4 Role editor": ["One plain line per action. Administration is on or off. Record actions choose how far they reach. All native controls, so Tab, Space and arrows work.", editor],
+  "5 Audit log": ["Newest first. Filter by person, kind and date. Open a row to see before and after.", audit],
+  "States": ["Loading, empty, error, no access, success, refused, and confirming a removal.", states],
+};
+const tabs = document.getElementById("tabs");
+function show(name) {
+  document.getElementById("note").textContent = screens[name][0];
+  document.getElementById("frame").innerHTML = screens[name][1];
+  for (const b of tabs.children) b.setAttribute("aria-pressed", b.textContent === name);
+}
+for (const name of Object.keys(screens)) {
+  const b = document.createElement("button");
+  b.className = "btn"; b.textContent = name; b.onclick = () => show(name);
+  tabs.append(b);
+}
+show("1 Users");
+</script>
+</html>

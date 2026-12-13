@@ -30,7 +30,7 @@ Tasks of a milestone are split further, if needed, when the milestone starts.
 - [x] T019 [core-api] Cerbos integration with query-plan filters and data scopes — list and single checks agree
 - [x] T020 [core-api] Field masking, segregation of duties, temporary grants — tests pass
 - [x] T021 [core-api] Append-only audit log and viewer API — cannot be updated or deleted
-- [ ] T022 [web] Users, roles, permission editor, "why denied", audit log — keyboard operable
+- [x] T022 [web] Users, roles, permission editor, "why denied", audit log — keyboard operable
 
 ## M3 Shared engines
 - [ ] T023 [core-api] Companies, locations, departments, settings, currency, timezone, language — tests
