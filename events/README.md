@@ -41,3 +41,4 @@ Not events: instructions from the notification service to the consumer that deli
 - **At least once:** ignore a `notification_id` already handled.
 - They carry names, addresses and message text, so only the consumer may read these queues, and nothing logs their content.
 - `push` has no address: the consumer finds the person's devices.
+- The consumer keeps what became of each message in schema `consumer` of the database the message names.

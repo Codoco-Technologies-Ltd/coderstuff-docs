@@ -5,6 +5,7 @@
   "required": [
     "notification_id",
     "tenant_id",
+    "database",
     "channel",
     "priority",
     "not_before",
@@ -81,6 +82,11 @@
     },
     "locale": {
       "type": "string"
+    },
+    "database": {
+      "type": "string",
+      "pattern": "^t_[0-9a-f]{32}$",
+      "description": "The company's database, where delivery status is kept"
     }
   }
 }
