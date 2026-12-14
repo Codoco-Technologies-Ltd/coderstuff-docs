@@ -39,7 +39,7 @@ Tasks of a milestone are split further, if needed, when the milestone starts.
 - [x] T026 [core-api] Approval engine: versioned pipelines, routes, delegation, escalation — tests
 - [x] T027 [web] Data table, forms, approval inbox, pipeline designer — reused components
 - [x] T028 [core-api] Outbox and event contracts — no event lost on broker outage
-- [ ] T029 [notification] Create repo; recipients, matrix, preferences, templates — consumes events
+- [x] T029 [notification] Create repo; recipients, matrix, preferences, templates — consumes events
 - [ ] T030 [consumer] Create repo; email, push, SMS delivery, retries, dead letters — delivery status stored
 
 ## M4 Landlord and billing

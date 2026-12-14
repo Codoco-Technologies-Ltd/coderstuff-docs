@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Delivery message, version 1",
+  "type": "object",
+  "required": [
+    "notification_id",
+    "tenant_id",
+    "channel",
+    "priority",
+    "not_before",
+    "to",
+    "subject",
+    "body",
+    "link",
+    "locale"
+  ],
+  "properties": {
+    "notification_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "tenant_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "channel": {
+      "enum": [
+        "email",
+        "sms",
+        "push"
+      ]
+    },
+    "priority": {
+      "enum": [
+        "normal",
+        "urgent"
+      ]
+    },
+    "not_before": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time",
+      "description": "Do not deliver before this"
+    },
+    "to": {
+      "type": "object",
+      "required": [
+        "user_id",
+        "name"
+      ],
+      "properties": {
+        "user_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "name": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        },
+        "phone": {
+          "type": "string"
+        }
+      }
+    },
+    "subject": {
+      "type": "string"
+    },
+    "body": {
+      "type": "string",
+      "description": "Plain text"
+    },
+    "link": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "locale": {
+      "type": "string"
+    }
+  }
+}

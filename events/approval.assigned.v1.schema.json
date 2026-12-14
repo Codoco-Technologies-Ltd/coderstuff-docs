@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "approval.assigned, version 1",
+  "type": "object",
+  "required": [
+    "event_id",
+    "type",
+    "version",
+    "tenant_id",
+    "occurred_at",
+    "data"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "type": {
+      "const": "approval.assigned"
+    },
+    "version": {
+      "const": 1
+    },
+    "tenant_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "data": {
+      "type": "object",
+      "required": [
+        "request_id",
+        "request_type",
+        "step",
+        "user_ids",
+        "requested_by",
+        "escalated"
+      ],
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "request_type": {
+          "type": "string"
+        },
+        "step": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "user_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "minItems": 1,
+          "description": "Users of the company who are asked"
+        },
+        "requested_by": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "escalated": {
+          "type": "boolean",
+          "description": "Asked because nobody answered in time"
+        }
+      }
+    }
+  }
+}

@@ -2,22 +2,78 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "approval.decided, version 1",
   "type": "object",
-  "required": ["event_id", "type", "version", "tenant_id", "occurred_at", "data"],
+  "required": [
+    "event_id",
+    "type",
+    "version",
+    "tenant_id",
+    "occurred_at",
+    "data"
+  ],
   "properties": {
-    "event_id": { "type": "string", "format": "uuid" },
-    "type": { "const": "approval.decided" },
-    "version": { "const": 1 },
-    "tenant_id": { "type": "string", "format": "uuid" },
-    "occurred_at": { "type": "string", "format": "date-time" },
+    "event_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "type": {
+      "const": "approval.decided"
+    },
+    "version": {
+      "const": 1
+    },
+    "tenant_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time"
+    },
     "data": {
       "type": "object",
-      "required": ["request_id", "request_type", "subject_type", "subject_id", "status"],
+      "required": [
+        "request_id",
+        "request_type",
+        "subject_type",
+        "subject_id",
+        "status"
+      ],
       "properties": {
-        "request_id": { "type": "string", "format": "uuid" },
-        "request_type": { "type": "string", "description": "What was asked for, such as leave" },
-        "subject_type": { "type": ["string", "null"], "description": "Kind of record the request is about, if any" },
-        "subject_id": { "type": ["string", "null"], "format": "uuid" },
-        "status": { "enum": ["approved", "rejected", "returned", "cancelled"] }
+        "request_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "request_type": {
+          "type": "string",
+          "description": "What was asked for, such as leave"
+        },
+        "subject_type": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Kind of record the request is about, if any"
+        },
+        "subject_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uuid"
+        },
+        "status": {
+          "enum": [
+            "approved",
+            "rejected",
+            "returned",
+            "cancelled"
+          ]
+        },
+        "requested_by": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Who asked. Absent in events from before it was added"
+        }
       }
     }
   }

@@ -32,3 +32,12 @@ How services tell each other what happened. One schema file per event and versio
 | Type | Version | Producer | When | Schema |
 |---|---|---|---|---|
 | `approval.decided` | 1 | core-api | An approval request is approved, rejected, returned or cancelled | [approval.decided.v1.schema.json](approval.decided.v1.schema.json) |
+| `approval.assigned` | 1 | core-api | People are asked at a step, or a request is escalated to them | [approval.assigned.v1.schema.json](approval.assigned.v1.schema.json) |
+
+## Delivery messages
+Not events: instructions from the notification service to the consumer that delivers.
+- Durable **direct** exchange `deliveries`, routing key = channel; the producer declares it and the durable queues
+  `deliveries.email`, `deliveries.sms`, `deliveries.push`. Schema: [delivery.v1.schema.json](delivery.v1.schema.json).
+- **At least once:** ignore a `notification_id` already handled.
+- They carry names, addresses and message text, so only the consumer may read these queues, and nothing logs their content.
+- `push` has no address: the consumer finds the person's devices.
