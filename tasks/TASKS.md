@@ -35,7 +35,7 @@ Tasks of a milestone are split further, if needed, when the milestone starts.
 ## M3 Shared engines
 - [x] T023 [core-api] Companies, locations, departments, settings, currency, timezone, language — tests
 - [x] T024 [core-api] Files with tenant paths, virus scan, signed links — tests
-- [ ] T025 [core-api] Custom fields and form builder — validated on server
+- [x] T025 [core-api] Custom fields and form builder — validated on server
 - [ ] T026 [core-api] Approval engine: versioned pipelines, routes, delegation, escalation — tests
 - [ ] T027 [web] Data table, forms, approval inbox, pipeline designer — reused components
 - [ ] T028 [core-api] Outbox and event contracts — no event lost on broker outage
