@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en" class="dark">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>T027 · Approvals, forms and pipelines</title>
+<style>
+  :root { --ground:#f3f3f4; --raised:#f8f8f9; --fg:#17171a; --muted:#55555d; --line:#e2e2e5; --control:#808088; --accent:#b23806; --ok:#12703c; --warn:#855300; --danger:#b4232a;
+    --panel:linear-gradient(160deg,#fff,#f8f8f9); --back:radial-gradient(120% 70% at 75% 0%,#fff,#f3f3f4 55%,#ececee); --shadow:0 1px 2px rgb(23 23 26/.06); }
+  .dark { --ground:#09090a; --raised:#1f1f22; --fg:#f5f5f6; --muted:#a4a4ab; --line:#2a2a2e; --control:#72727b; --accent:#ff7a45; --ok:#4ade80; --warn:#f5b642; --danger:#ff6b74;
+    --panel:linear-gradient(160deg,#1d1d20,#111113 55%,#0d0d0f); --back:radial-gradient(60% 48% at 58% 0%,#46464b,#1a1a1c 55%,#08080a); --shadow:inset 0 1px 0 rgb(255 255 255/.07); }
+  * { box-sizing:border-box; margin:0 }
+  body { font:14px/1.5 "Space Grotesk","Anek Bangla",system-ui,sans-serif; color:var(--fg); background:var(--ground); padding:16px }
+  h1 { font-size:20px } h2 { font-size:16px } h3 { font-size:14px } p { max-width:68ch }
+  a { color:var(--accent); font-weight:600 }
+  :focus-visible { outline:2px solid var(--accent); outline-offset:2px }
+  .muted { color:var(--muted) }
+  .bar,.row { display:flex; flex-wrap:wrap; gap:8px; align-items:center }
+  .between { justify-content:space-between }
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:36px; padding:0 16px; border:0; border-radius:999px; background:var(--raised); color:var(--fg); box-shadow:var(--shadow); font:600 14px/1 inherit; cursor:pointer; white-space:nowrap }
+  .btn:disabled { opacity:.55 }
+  .primary { background:linear-gradient(135deg,#f4470c,#dd3902); color:#fff }
+  .danger { color:var(--danger) }
+  .btn[aria-pressed=true] { outline:2px solid var(--accent) }
+  .note { border-inline-start:3px solid var(--accent); padding-inline-start:12px; margin:8px 0 16px; max-width:80ch }
+  .frame { container-type:inline-size; margin:0 auto; border:1px solid var(--line); border-radius:16px; background:var(--back); min-height:640px; overflow:hidden }
+  .frame.phone { max-width:375px }
+  .shell { display:grid; grid-template-columns:13rem minmax(0,1fr); min-height:640px }
+  .side { border-inline-end:1px solid var(--line); padding:12px; display:flex; flex-direction:column; gap:4px; color:var(--muted) }
+  .side span { padding:6px 8px; border-radius:10px }
+  .side span.on { background:var(--raised); color:var(--fg) }
+  .side small { margin-top:10px; padding:8px 8px 2px; border-top:1px solid var(--line); font-size:12px }
+  .main { padding:16px; display:flex; flex-direction:column; gap:12px; min-width:0 }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:16px; box-shadow:var(--shadow); padding:16px; display:flex; flex-direction:column; gap:12px; min-width:0 }
+  label { display:flex; flex-direction:column; gap:4px; font-weight:600 }
+  input,select { min-height:40px; padding:0 12px; border:1px solid var(--control); border-radius:10px; background:var(--ground); color:var(--fg); font:400 16px inherit; min-width:0; max-width:100% }
+  input[type=checkbox] { min-height:0; width:18px; height:18px; accent-color:#dd3902 }
+  table { width:100%; border-collapse:collapse; text-align:start }
+  th { text-align:start; color:var(--muted); font-weight:600; font-size:13px; padding:6px 8px; border-bottom:1px solid var(--line) }
+  td { padding:10px 8px; border-bottom:1px solid var(--line); vertical-align:top }
+  tr:last-child td { border:0 }
+  th button { background:none; border:0; color:inherit; font:inherit; cursor:pointer }
+  .chip { display:inline-block; padding:2px 10px; border-radius:999px; background:color-mix(in srgb,currentColor 12%,transparent); font-size:13px; font-weight:600; white-space:nowrap }
+  .ok { color:var(--ok) } .warn { color:var(--warn) } .bad { color:var(--danger) }
+  .answer { border:1px solid currentColor; border-radius:10px; padding:12px }
+  .answer p { color:var(--fg) }
+  .perm { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; align-items:center; padding:8px 0; border-top:1px solid var(--line) }
+  .check { flex-direction:row; align-items:center; gap:10px; font-weight:400 }
+  pre { font:12px/1.5 ui-monospace,monospace; white-space:pre-wrap; overflow-wrap:anywhere; background:var(--ground); border-radius:10px; padding:8px; margin-top:6px }
+  summary { cursor:pointer; color:var(--accent); font-weight:600 }
+  .hamb { display:none }
+  @container (max-width:640px) {
+    .shell { grid-template-columns:1fr } .side { display:none } .hamb { display:inline-flex; margin-inline-end:auto }
+    table,tbody,tr,td { display:block } thead { display:none }
+    tr { border-bottom:1px solid var(--line); padding:8px 0 } td { border:0; padding:2px 0 }
+    td[data-l]::before { content:attr(data-l) ": "; color:var(--muted) }
+  }
+</style>
+<style>
+  textarea { min-height:72px; padding:8px 12px; border:1px solid var(--control); border-radius:10px; background:var(--ground); color:var(--fg); font:400 16px inherit; width:100% }
+  .grow { flex:1 1 220px }
+  .split { display:grid; grid-template-columns:minmax(0,1.6fr) minmax(0,1fr); gap:12px; align-items:start }
+  .facts { display:grid; grid-template-columns:auto minmax(0,1fr); gap:4px 16px }
+  /* The route: the one line that shows where a request goes and how far it got. */
+  .route { list-style:none; padding:0; display:flex; flex-direction:column }
+  .route > li { position:relative; padding:0 0 16px 32px }
+  .route > li::before { content:""; position:absolute; left:9px; top:4px; bottom:-4px; width:2px; background:var(--line) }
+  .route > li:last-child { padding-bottom:0 } .route > li:last-child::before { display:none }
+  .route > li::after { content:""; position:absolute; left:3px; top:3px; width:14px; height:14px; border-radius:50%; border:2px solid var(--control); background:var(--ground) }
+  .route > li.done::after { background:var(--ok); border-color:var(--ok) }
+  .route > li.done::before { background:var(--ok) }
+  .route > li.now::after { border-color:var(--accent); box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 30%,transparent) }
+  .step { border:1px solid var(--line); border-radius:12px; padding:12px; display:flex; flex-direction:column; gap:10px; background:var(--ground) }
+  .err { color:var(--danger); font-weight:600 }
+  .bulk { background:var(--raised); border-radius:10px; padding:8px 12px }
+  @container (max-width:640px) { .split { grid-template-columns:1fr } }
+</style>
+
+<h1>T027 · Approvals, forms and pipelines</h1>
+<p class="muted">Sample data. Pick a screen; the note says who it is for and the main thing they do there.</p>
+<div class="bar" id="tabs" style="margin-top:12px"></div>
+<div class="bar" style="margin-top:6px">
+  <button class="btn" onclick="document.documentElement.classList.toggle('dark')">Light / dark</button>
+  <button class="btn" onclick="document.getElementById('frame').classList.toggle('phone')">Phone / desktop width</button>
+</div>
+<p class="note" id="note"></p>
+<div class="frame" id="frame"></div>
+
+<script>
+const btn = (t, c = "", a = "") => `<button class="btn ${c}" ${a}>${t}</button>`;
+const primary = (t) => btn(t, "primary");
+const chip = (t, c = "") => `<span class="chip ${c}">${t}</span>`;
+const field = (label, control, c = "") => `<label class="${c}">${label}${control}</label>`;
+const select = (o, a = "") => `<select ${a}>${o.map((x) => `<option>${x}</option>`).join("")}</select>`;
+const input = (v = "", a = "") => `<input value="${v}" ${a}>`;
+const head = (t, action = "") => `<div class="row between"><h1>${t}</h1>${action}</div>`;
+const tabs = (items, on) => `<div class="row" role="tablist">${items.map((i) => `<button class="btn" role="tab" aria-pressed="${i === on}" aria-selected="${i === on}">${i}</button>`).join("")}</div>`;
+const pager = (t) => `<div class="row between"><span class="muted">${t}</span><span class="row">${btn("Previous", "", "disabled")}${btn("Next")}</span></div>`;
+const table = (cols, rows) => `<table><thead><tr>${cols.map((c) => `<th>${c}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((cell, i) => `<td data-l="${cols[i].replace(/<[^>]+>/g, "").replace(/[↑↓]/, "").trim()}">${cell}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+const tick = (name, on = false) => `<input type="checkbox" aria-label="Select ${name}" ${on ? "checked" : ""}>`;
+const link = (t) => `<a href="#">${t}</a>`;
+const move = (what) => `<span class="row">${btn("↑", "", `aria-label="Move ${what} up"`)}${btn("↓", "", `aria-label="Move ${what} down"`)}${btn("Remove", "danger")}</span>`;
+const shell = (on, body) => `<div class="shell"><nav class="side" aria-label="Main menu"><strong style="color:var(--fg);padding:0 8px">CoderStuff One</strong><small>General</small>${["Home", "Approvals", "Forms", "Employees"].map((n) => `<span class="${n === on ? "on" : ""}">${n}</span>`).join("")}<small>Administration</small>${["Users", "Roles", "Approval pipelines", "Audit log"].map((n) => `<span class="${n === on ? "on" : ""}">${n}</span>`).join("")}</nav>
+  <div class="main"><div class="row" style="justify-content:flex-end"><button class="btn hamb" aria-label="Open menu">☰</button>${btn("English")}${btn("Acme · Rina ▾")}</div>${body}</div></div>`;
+
+const inbox = shell("Approvals", head("Approvals") + tabs(["Waiting for me", "Sent by me", "Everyone"], "Waiting for me") + `
+  <div class="row">${field("Search", `<input type="search" placeholder="Title or person">`, "grow")}${field("Type", select(["All types", "Leave", "Expense", "Attendance correction"]))}</div>
+  <section class="panel">
+    <div class="row between bulk" role="status"><strong>2 selected</strong><span class="row">${primary("Approve 2")}${btn("Clear")}</span></div>
+    ${table([tick("all"), "Request", "Type", "From", '<button>Sent ↓</button>', "Step"], [
+      [tick("Casual leave", true), link("Casual leave, 3 days"), "Leave", "Karim Hossain", "Today, 10:12", "1 of 2 · Line check"],
+      [tick("Taxi to client", true), link("Taxi to client office"), "Expense", "Nusrat Jahan", "Yesterday", "1 of 1 · Finance " + chip("Escalated to you", "warn")],
+      [tick("Missed check-out"), link("Missed check-out, 11 Dec"), "Attendance correction", "Sabbir Ahmed", "11 Dec", "2 of 2 · HR " + chip("For Rina Akter")],
+    ])}${pager("1–3 of 3")}
+  </section>`);
+
+const history = (rows) => `<ul style="list-style:none;padding:0;display:flex;flex-direction:column;gap:8px">${rows.map(([who, what, when, said]) => `<li><strong>${who}</strong> ${what} <span class="muted">${when}</span>${said ? `<div>${said}</div>` : ""}</li>`).join("")}</ul>`;
+const request = shell("Approvals", `${link("← Approvals")}` + head("Casual leave, 3 days", chip("Waiting", "warn")) + `<p class="muted">Leave · from Karim Hossain · sent today, 10:12</p>
+  <div class="split">
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <section class="panel"><h2>What is asked</h2><div class="facts"><span class="muted">Days</span><span>3</span><span class="muted">Leave type</span><span>Casual</span></div></section>
+      <section class="panel"><h2>Your answer</h2>${field("Comment (needed to reject or send back)", "<textarea></textarea>")}
+        <div class="row">${primary("Approve")}${btn("Send back")}${btn("Reject", "danger")}${btn("Only comment")}</div></section>
+      <section class="panel"><h2>History</h2>${history([["Karim Hossain", "sent it", "today, 10:12"], ["Karim Hossain", "commented", "today, 10:13", "Family programme, back on Thursday."]])}</section>
+    </div>
+    <section class="panel"><h2>Route</h2><ol class="route">
+      <li class="now"><strong>Line check</strong> ${chip("Any one")}<div class="muted">Rina Akter or Tanvir Alam. Waiting.</div></li>
+      <li><strong>HR</strong> ${chip("Everyone")}<div class="muted">HR role. Asked after step 1.</div></li>
+    </ol></section>
+  </div>`);
+
+const forms = shell("Forms", head("Forms", primary("New form")) + `
+  <div class="row">${field("Search", `<input type="search" placeholder="Form title">`, "grow")}${field("Show", select(["Forms people fill in", "Custom fields", "Switched off"]))}</div>
+  <section class="panel">${table(["Title", "Fields", "State", ""], [
+    [link("Laptop request"), "4", chip("✓ Open", "ok"), btn("Fill in", "primary") + " " + btn("Edit") + " " + btn("Answers (12)")],
+    [link("Visitor pass"), "6", chip("✓ Open", "ok"), btn("Fill in", "primary") + " " + btn("Edit") + " " + btn("Answers (3)")],
+    [link("Old travel form"), "5", chip("Off", "warn"), btn("Edit") + " " + btn("Delete", "danger")],
+  ])}<p class="muted">Members without form permissions see only the open forms and "Fill in".</p>${pager("1–3 of 3")}</section>`);
+
+const fill = shell("Forms", `${link("← Forms")}` + head("Laptop request") + `<section class="panel" style="max-width:560px">
+  ${field("What is it for? *", input("", 'aria-invalid="true" aria-describedby="e1"'))}<span class="err" id="e1">Say what it is for.</span>
+  ${field("Needed by", '<input type="date">')}
+  ${field("Model", select(["Choose…", "14 inch", "16 inch"]))}
+  <fieldset style="border:0;padding:0;display:flex;flex-direction:column;gap:6px"><legend style="font-weight:600">Extras</legend><label class="check"><input type="checkbox">Mouse</label><label class="check"><input type="checkbox">Bag</label></fieldset>
+  ${field("Quotation (PDF, up to 5 MB)", '<input type="file">')}
+  <div class="row">${primary("Send form")}${btn("Cancel")}</div></section>`);
+
+const fieldCard = (n, label, type, more = "") => `<li class="step"><div class="row between"><strong>${n}. ${label}</strong>${move(label)}</div><div class="row">${field("Label", input(label), "grow")}${field("Type", select([type, "Short text", "Long text", "Number", "Date", "Date and time", "Choice", "Several choices", "Tick box", "File"]))}<label class="check"><input type="checkbox" ${n === 1 ? "checked" : ""}>Required</label></div>${more}</li>`;
+const builder = shell("Forms", `${link("← Forms")}` + head("Edit form", btn("Preview")) + `
+  <section class="panel"><div class="row">${field("Title", input("Laptop request"), "grow")}${field("Used as", select(["A form people fill in", "Custom fields on companies", "Custom fields on branches", "Custom fields on departments"]))}<label class="check"><input type="checkbox" checked>Open</label></div></section>
+  <section class="panel"><h2>Fields</h2><ol style="list-style:none;padding:0;display:flex;flex-direction:column;gap:8px">
+    ${fieldCard(1, "What is it for?", "Short text")}
+    ${fieldCard(2, "Model", "Choice", field("Choices, one per line", "<textarea>14 inch\n16 inch</textarea>"))}
+    ${fieldCard(3, "Quotation", "File", `<div class="row">${field("Allowed", select(["PDF", "Pictures"], "multiple size=2"))}${field("Files at most", input("1", 'type="number"'))}${field("Size each, MB", input("5", 'type="number"'))}</div>`)}
+  </ol><div>${btn("Add field")}</div></section>
+  <div class="row">${primary("Save form")}${btn("Cancel")}<span class="muted">Not saved</span></div>`);
+
+const answers = shell("Forms", `${link("← Forms")}` + head("Laptop request · answers") + `<section class="panel">${table(["From", '<button>Sent ↓</button>', "What is it for?", "Model", "Quotation"], [
+  ["Karim Hossain", "Today, 09:40", "New joiner", "14 inch", link("quote.pdf")],
+  ["Nusrat Jahan", "10 Dec 2026", "Screen broken", "16 inch", "—"],
+])}${pager("1–2 of 2")}</section>`);
+
+const pipelines = shell("Approval pipelines", head("Approval pipelines", primary("New pipeline")) + `
+  <div class="row">${field("Search", `<input type="search" placeholder="Name">`, "grow")}${field("For", select(["All request types", "Leave", "Expense"]))}</div>
+  <section class="panel">${table(["Name", "For", "When", "Route", "Order", "State"], [
+    [link("Long leave"), "Leave", "Days more than 3", "Line check → HR", "1", chip("✓ On", "ok")],
+    [link("Leave"), "Leave", "Always", "Line check", "100", chip("✓ On", "ok")],
+    [link("Expense"), "Expense", "Always", "Finance", "100", chip("Off", "warn")],
+  ])}<p class="muted">For each request the lowest order number that matches is used.</p>${pager("1–3 of 3")}</section>`);
+
+const people = (list) => `<div class="row">${list.map((n) => `<span class="chip">${n} <button aria-label="Remove ${n}" style="background:none;border:0;color:inherit;cursor:pointer">✕</button></span>`).join("")}${select(["Add a person or role…", "Role: HR", "Role: Accountant", "Person: Tanvir Alam"], 'aria-label="Add approver"')}</div>`;
+const designer = shell("Approval pipelines", `${link("← Approval pipelines")}` + head("Long leave", chip("Version 3")) + `
+  <div class="split"><div style="display:flex;flex-direction:column;gap:12px">
+    <section class="panel"><div class="row">${field("Name", input("Long leave"), "grow")}${field("For", select(["Leave", "Expense", "Attendance correction", "Another…"]))}${field("Order", input("1", 'type="number" style="width:6rem"'))}<label class="check"><input type="checkbox" checked>On</label></div>
+      <h2>When is it used?</h2><div class="row">${field("Fact", input("days"))}${field("Is", select(["more than", "at least", "less than", "at most", "equal to", "not", "one of"]))}${field("Value", input("3"))}${btn("Remove", "danger")}</div><div>${btn("Add condition")}</div></section>
+    <section class="panel"><h2>Route</h2><ol class="route">
+      <li class="now"><div class="step"><div class="row between">${field("Step name", input("Line check"), "grow")}${move("step 1")}</div>${people(["Person: Rina Akter"])}
+        <div class="row">${field("Passes when", select(["any one approves", "everyone approves"]))}${field("If unanswered for (hours)", input("24", 'type="number"'))}</div>${field("Then also ask", people(["Role: Admin"]))}</div></li>
+      <li><div class="step"><div class="row between">${field("Step name", input("HR"), "grow")}${move("step 2")}</div>${people(["Role: HR"])}
+        <div class="row">${field("Passes when", select(["everyone approves", "any one approves"]))}${field("If unanswered for (hours)", input("", 'type="number" placeholder="Never"'))}</div></div></li>
+    </ol><div>${btn("Add step")}</div></section>
+    <div class="row">${primary("Save as version 4")}${btn("Cancel")}<span class="muted">Requests already running keep version 3.</span></div>
+  </div>
+  <section class="panel"><h2>Test a request</h2><p class="muted">Uses what is saved.</p>${field("Sent by", select(["Karim Hossain", "Nusrat Jahan"]))}${field("days", input("5"))}${btn("Test")}
+    <div class="answer ok" role="status"><strong>Long leave, version 3</strong><p>1. Line check: Rina Akter<br>2. HR: Nusrat Jahan, Tanvir Alam</p></div></section>
+  </div>`);
+
+const box = (t, p, action = "") => `<section class="panel" style="align-items:flex-start"><h2>${t}</h2><p class="muted">${p}</p>${action}</section>`;
+const states = shell("Approvals", head("Approvals") + `<p class="muted">The same five states on every screen.</p>
+  <section class="panel" aria-busy="true"><span class="muted">Loading</span><div style="height:12px;width:30%;background:var(--raised);border-radius:6px"></div><div style="height:12px;background:var(--raised);border-radius:6px"></div></section>
+  ${box("Nothing is waiting for you", "Requests appear here when you are asked to approve them.", btn("See what you sent"))}
+  ${box("That did not load", "Check your connection and try again.", primary("Try again"))}
+  ${box("You do not have access", "Ask an administrator for the permission to see approval pipelines.")}
+  <div class="answer ok" role="status"><strong>✓ Approved 1 request</strong><p>1 could not be approved because it had already moved on. The list is now up to date.</p></div>`);
+
+const screens = [
+  ["Inbox", inbox, "Anyone asked to approve. Task: clear what is waiting. Main action: open one, or tick several and approve them."],
+  ["Request", request, "The approver. Task: decide. Main action: Approve. The route on the side shows where it is and who is next."],
+  ["Forms", forms, "Every member. Task: find a form. Main action: Fill in. Builders also get New, Edit and Answers."],
+  ["Fill in", fill, "Every member. Task: fill and send. Errors sit under their field and nothing typed is lost."],
+  ["Form builder", builder, "Admin. Task: make a form or custom fields. Fields move with buttons, so no dragging is needed."],
+  ["Answers", answers, "Admin or HR. Task: read what was sent and open attached files."],
+  ["Pipelines", pipelines, "Admin (HR can look). Task: see which route each request takes."],
+  ["Designer", designer, "Admin. Task: set conditions and steps, then test with sample facts. Main action: Save."],
+  ["States", states, "Loading, empty, error, no permission and success."],
+];
+const show = (i) => {
+  document.getElementById("frame").innerHTML = screens[i][1];
+  document.getElementById("note").textContent = screens[i][2];
+  [...document.getElementById("tabs").children].forEach((b, n) => b.setAttribute("aria-pressed", n === i));
+};
+screens.forEach(([name], i) => {
+  const b = document.createElement("button");
+  b.className = "btn"; b.textContent = name; b.onclick = () => show(i);
+  document.getElementById("tabs").append(b);
+});
+show(0);
+</script>
+</html>

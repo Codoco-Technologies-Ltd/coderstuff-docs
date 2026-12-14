@@ -37,7 +37,7 @@ Tasks of a milestone are split further, if needed, when the milestone starts.
 - [x] T024 [core-api] Files with tenant paths, virus scan, signed links — tests
 - [x] T025 [core-api] Custom fields and form builder — validated on server
 - [x] T026 [core-api] Approval engine: versioned pipelines, routes, delegation, escalation — tests
-- [ ] T027 [web] Data table, forms, approval inbox, pipeline designer — reused components
+- [x] T027 [web] Data table, forms, approval inbox, pipeline designer — reused components
 - [ ] T028 [core-api] Outbox and event contracts — no event lost on broker outage
 - [ ] T029 [notification] Create repo; recipients, matrix, preferences, templates — consumes events
 - [ ] T030 [consumer] Create repo; email, push, SMS delivery, retries, dead letters — delivery status stored
