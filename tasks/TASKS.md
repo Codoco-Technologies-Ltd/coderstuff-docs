@@ -43,7 +43,7 @@ Tasks of a milestone are split further, if needed, when the milestone starts.
 - [x] T030 [consumer] Create repo; email, push, SMS delivery, retries, dead letters — delivery status stored
 
 ## M4 Landlord and billing
-- [ ] T031 [core-api] Plans, features, limits, add-ons, entitlement check — limit enforced
+- [x] T031 [core-api] Plans, features, limits, add-ons, entitlement check — limit enforced
 - [ ] T032 [core-api] Subscriptions, invoices, proration, grace, suspension, dunning — state tests
 - [ ] T033 [core-api] Payment gateway interface, SSLCommerz, bKash (sandbox) — webhook replay is safe
 - [ ] T034 [core-api] Nagad and manual bank payment, reconciliation — report matches
