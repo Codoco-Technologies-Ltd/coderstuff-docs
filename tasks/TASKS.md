@@ -45,7 +45,7 @@ Tasks of a milestone are split further, if needed, when the milestone starts.
 ## M4 Landlord and billing
 - [x] T031 [core-api] Plans, features, limits, add-ons, entitlement check — limit enforced
 - [x] T032 [core-api] Subscriptions, invoices, proration, grace, suspension, dunning — state tests
-- [ ] T033 [core-api] Payment gateway interface, SSLCommerz, bKash (sandbox) — webhook replay is safe
+- [x] T033 [core-api] Payment gateway interface, SSLCommerz, bKash (sandbox) — webhook replay is safe
 - [ ] T034 [core-api] Nagad and manual bank payment, reconciliation — report matches
 - [ ] T035 [landlord-web] Dashboard, requests, organisations, detail, actions, impersonation — audited
 - [ ] T036 [landlord-web] Plans, billing, partners, demos, master data, app versions — tests
