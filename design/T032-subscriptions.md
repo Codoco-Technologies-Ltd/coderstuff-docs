@@ -16,7 +16,7 @@ Central database. `Core\Billing\Billing` is the only thing that moves a company 
 - **Subscribe:** the plan applies at once; the first invoice is due in 7 days. The company stays `trial` until paid.
 - **Upgrade (dearer plan):** applies now. Invoice = new price for the time left minus the old price for the time left,
   each rounded to the cent, halves up. **Downgrade or equal price:** applies when the period ends, at the new price.
-  A change waits while any invoice is open.
+  A change waits while any invoice is open, and is refused once the next period is invoiced (paid or not): that invoice was priced for the plan then chosen.
 - **Renewal:** the next period's invoice is issued 7 days ahead, due at the period end. The next period starts when it
   is paid and the old one is over; paid late, it still starts at the old end.
 - **Unpaid:** from the due date (or the end of an unpaid trial) the company moves `past_due` (full access), after 3
